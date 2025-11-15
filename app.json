@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "scheme": "com.deepak.fittracker",
+    "userInterfaceStyle": "automatic",
+    "orientation": "default",
+    "web": {
+      "output": "static"
+    },
+    "plugins": [
+      [
+        "expo-router",
+        {
+          "origin": "https://n"
+        }
+      ]
+    ],
+    "name": "fit-tracker",
+    "slug": "fit-tracker"
+  }
+}
