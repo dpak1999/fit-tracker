@@ -1,9 +1,9 @@
 import { useSignIn } from "@clerk/clerk-expo";
 import { Link, useRouter } from "expo-router";
 import {
+  Alert,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   Text,
   TextInput,
   TouchableOpacity,
@@ -13,6 +13,7 @@ import React, { useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import * as WebBrowser from "expo-web-browser";
+import GoogleSignIn from "@/components/google-sign-in";
 
 export default function SigninPage() {
   const { signIn, setActive, isLoaded } = useSignIn();
@@ -22,31 +23,31 @@ export default function SigninPage() {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  // Handle the submission of the sign-in form
   const onSignInPress = async () => {
     if (!isLoaded) return;
+    if (!emailAddress || !password) {
+      Alert.alert("Error", "Please fill in all the fields");
+      return;
+    }
 
-    // Start the sign-in process using the email and password provided
+    setIsLoading(true);
+
     try {
       const signInAttempt = await signIn.create({
         identifier: emailAddress,
         password,
       });
 
-      // If sign-in process is complete, set the created session as active
-      // and redirect the user
       if (signInAttempt.status === "complete") {
         await setActive({ session: signInAttempt.createdSessionId });
         router.replace("/");
       } else {
-        // If the status isn't complete, check why. User might need to
-        // complete further steps.
-        console.error(JSON.stringify(signInAttempt, null, 2));
+        console.log(JSON.stringify(signInAttempt, null, 2));
       }
     } catch (err) {
-      // See https://clerk.com/docs/guides/development/custom-flows/error-handling
-      // for more info on error handling
-      console.error(JSON.stringify(err, null, 2));
+      console.log(JSON.stringify(err, null, 2));
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -136,6 +137,18 @@ export default function SigninPage() {
               <View className="flex-1 h-px bg-gray-200" />
               <Text className="px-4 text-gray-500 text-sm">or</Text>
               <View className="flex-1 h-px bg-gray-200" />
+            </View>
+
+            <GoogleSignIn />
+
+            <View className="flex-row justify-center items-center mt-4">
+              {/* Sign Up Link */}
+              <Text className="text-gray-600">Don't have an account? </Text>
+              <Link href="/sign-up" asChild>
+                <TouchableOpacity>
+                  <Text className="text-blue-600 font-semibold">Sign Up</Text>
+                </TouchableOpacity>
+              </Link>
             </View>
           </View>
 
